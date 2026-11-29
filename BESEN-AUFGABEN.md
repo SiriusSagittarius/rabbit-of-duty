@@ -128,70 +128,93 @@ Bitte umsetzen:
 5. Wichtige Änderung im Modell: Besen, Minigun, Halterung, Mündung, Schild und `Kamera_FP` hängen jetzt an einem eigenen Knochen **`Besen_Knochen`** statt an `mixamorigHips`. Bei allen alten Animationen macht er genau dasselbe wie die Hüfte. Bei den Tricks bleibt der Besen dadurch still, während der Körper turnt. Falls irgendwo im Code der Besen über die Hüfte gesucht wird, auf `Besen_Knochen` umstellen.
 6. Die Schild-Kugel im Modell ist größer und runder geworden (mehr Luft um Reiter, Besen und Gatling). Im Code nichts ändern, nur prüfen, dass `shield.js` die Kugel nicht noch extra skaliert.
 
-## 8. Zweite Spielfigur: die Hexe (Stand 27.11.)
+## 9. Ich-Ansicht: Schuss geht nicht nach vorne, Fadenkreuz fehlt (Stand 27.11. abends)
 
-Neue Datei im Projekt: **`assets/models/hexe/HexeBesen.glb`** (9,5 MB).
+### 9.1 Minigun schießt in die falsche Richtung — Fehler gefunden
 
-Das Modell ist absichtlich so gebaut, dass **der komplette bestehende Code weiterläuft**: alle
-Objekt- und Clipnamen sind identisch mit `SoldierBesen.glb`.
+`src/main.js`, `localMuzzle()`:
 
-| | Soldat | Hexe |
-|---|---|---|
-| Datei | `assets/models/soldier/SoldierBesen.glb` | `assets/models/hexe/HexeBesen.glb` |
-| Knochen | 50 (mit Fingern) | 21 (**ohne** Fingerknochen) |
-| Animationen | 22 | 22, gleiche Namen |
-| Sitz | rittlings | **Damensitz**, beide Beine auf einer Seite |
-| Waffe | M134 | andere Gatling (gleiche Objektnamen) |
-| Besen | Zylinder | eigener Besen mit Borsten |
+```js
+function localMuzzle(out){
+  if (selfShown()) return me.f.muzzlePos(out);   // <-- springt raus
+  camera.getWorldDirection(_md);                 // <-- wird dann nie ausgeführt
+  ...
+}
+```
 
-Gleich geblieben und per Name auffindbar:
-`Besen_Knochen`, `Besen`, `Minigun`, `Minigun_Laeufe`, `Halterung`, `Muendung`, `Schild`,
-`Kamera_FP`, `Mund`, sowie `mixamorigHips`, `mixamorigSpine/1/2`, `mixamorigNeck`, `mixamorigHead`,
-`mixamorigLeft/RightShoulder|Arm|ForeArm|Hand`, `mixamorigLeft/RightUpLeg|Leg|Foot`.
+Sobald die eigene Figur sichtbar ist (also im ganzen Erkundungsflug), wird `_md` **nicht** neu
+gesetzt. `mgShot()` rechnet danach aber mit `_md` weiter:
 
-Clips (beide Figuren): `Ride, Hover, LeanLeft, LeanRight, HoldTight, Boost, Roll, Trick, Shoot,
-Spit, Wave, Dance, Idle, FidgetStretch, FidgetTap, FidgetYawn, LieDown, Handstand, Walk, Run,
-TPose, MinigunSpin`.
+```js
+_mt.copy(camera.position).addScaledVector(_md, 60);   // Ziel = Bildmitte in 60 m
+```
 
-Wichtige Positionen im Modell (glTF, Y oben, Meter, relativ zum Modell-Ursprung):
+`_md` enthält zu dem Zeitpunkt die **Flugrichtung des vorherigen Schusses** (am Ende von `mgShot()`
+wird `_md` mit Streuung überschrieben). Die Schüsse hängen also eine Kugel hinterher und driften
+mit der Streuung weg — sie gehen nie dorthin, wo man hinschaut.
 
-| Knoten | Soldat | Hexe |
-|---|---|---|
-| `Besen_Knochen` | (0.00, 1.061, -0.01) | (-0.09, 0.987, 0.02) |
-| `Kamera_FP` | (0.00, 1.520, -0.40) | (-0.04, 1.655, 0.06) |
-| `Muendung` | (0.00, 1.113, -1.786) | (-0.02, 0.927, -1.187) |
+Bitte so ändern (getrennte Vektoren, damit sich Blickrichtung und Geschossrichtung nicht mehr
+gegenseitig überschreiben):
 
-Die Besenachse liegt bei beiden auf derselben Linie und mit demselben Nickwinkel (12,9° Nase hoch),
-die Hexe ist also flugtechnisch austauschbar. **Mündung und FP-Kamera bitte immer aus dem Knoten
-auslesen, nicht hart kodieren** – die Gatling der Hexe ist kürzer, die Mündung sitzt 60 cm weiter hinten.
+```js
+const _mdir = new THREE.Vector3();          // Blickrichtung (neu)
 
-### Bitte umsetzen
+function localMuzzle(out){
+  camera.getWorldDirection(_mdir);          // IMMER zuerst
+  if (selfShown()) return me.f.muzzlePos(out);
+  _mu.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  const m = CHARACTERS[selChar].muzzle;
+  return out.copy(camera.position).addScaledVector(_mdir, m.fwd).addScaledVector(_mu, -m.down);
+}
 
-1. **Figur auswählbar machen.** Ein Charakter-Objekt einführen, z. B.
-   `const CHARACTERS = { soldat: {name:'Soldat', glb:'assets/models/soldier/SoldierBesen.glb'},
-   hexe: {name:'Hexe', glb:'assets/models/hexe/HexeBesen.glb'} }`.
-   Das Laden des Spielermodells auf diesen Eintrag umstellen, statt den Pfad fest zu verdrahten.
-   Auswahl in `localStorage` merken.
-2. **Auswahl-UI** vor dem Start (und später im Menü umschaltbar): zwei Kacheln mit Namen und Bild.
-   Bild für die Hexe: `ui/armory/hexe.webp` (lege ich noch dazu).
-3. **Beide Modelle vorladen** oder beim Umschalten sauber austauschen: altes Modell aus der Szene
-   nehmen, Mixer und alle Knoten-Referenzen (Besen_Knochen, Muendung, Schild, Kamera_FP, Mund)
-   neu auflösen. Kein Zustand aus dem alten Modell weiterverwenden.
-4. **Netzwerk:** die gewählte Figur mitschicken (z. B. Feld `char: 'hexe'` beim Join und in den
-   Spielerdaten), damit Mitspieler die richtige Figur sehen. Unbekannter Wert → Soldat.
-5. **Fingerknochen absichern.** Die Hexe hat keine. Überall, wo auf `mixamorigLeftHand*` /
-   `mixamorigRightHand*` (Index/Middle/Pinky/Ring/Thumb) zugegriffen wird, auf `null` prüfen
-   statt anzunehmen, dass es sie gibt.
-6. **Ego-Sicht:** funktioniert unverändert (Kamera auf `Kamera_FP`, eigener `mixamorigHead` auf
-   `scale 0.001`, eigenen `Schild` ausblenden). Bei der Hexe hängen **Hut und Haare am Kopfknochen**,
-   die verschwinden also automatisch mit. Bitte einmal gegenprüfen, dass in der Ego-Sicht keine
-   Haarsträhne mehr im Bild hängt.
-7. **Schild:** die Kugel der Hexe ist eine Ellipse 0,95 × 1,50 × 0,95 m, auf sie zentriert.
-   In `shield.js` nichts skalieren, nur den Knoten verwenden.
-8. **Trefferzone/Kollision:** falls die Hitbox aus dem Soldaten-Modell abgeleitet wird, für die
-   Hexe aus deren Bounding-Box neu berechnen (sie ist durch den Rock deutlich breiter als er).
+function mgShot(){
+  localMuzzle(_mo);
+  // Zielpunkt: worauf das Fadenkreuz wirklich zeigt (Wand davor berücksichtigen)
+  ray.set(camera.position, _mdir); ray.far = MG_RANGE;
+  const aim = ray.intersectObjects(worldColliders, true)[0];
+  ray.far = Infinity;
+  _mt.copy(camera.position).addScaledVector(_mdir, aim ? aim.distance : 60);
+  _md.subVectors(_mt, _mo).normalize();
+  ... (Rest unverändert)
+}
+```
 
-### Noch nicht gemacht (kann später kommen)
-- Keine eigenen Finger-/Rockknochen: der Rock bewegt sich starr mit der Hüfte. Wenn der Rock im
-  Flug wehen soll, sag Bescheid, dann baue ich 3–4 Rockknochen mit Nachschwingen ein.
-- `Walk` und `Run` sind bei der Hexe Kopien von `Ride`/`Hover` – sie läuft ja nie.
+Der zweite Teil (Zielpunkt aus dem Strahl statt fest 60 m) sorgt dafür, dass die Mündung — die
+ja ~1,4 m vor und 0,4 m unter der Kamera sitzt — tatsächlich auf den Punkt im Fadenkreuz einschwenkt.
+Ohne das trifft man auf kurze Entfernung immer zu hoch.
+
+### 9.2 Fadenkreuz fehlt im Flug
+
+`#crosshair` gibt es in `index.html`, es wird aber im Erkundungsflug ausgeblendet:
+
+```css
+body.explore #botbar, body.explore #crosshair, body.explore #combo, ... { display: none !important; }
+```
+
+Bitte:
+1. `#crosshair` aus dieser `body.explore`-Regel herausnehmen (die anderen Elemente bleiben versteckt).
+2. Es nur zeigen, wenn die Minigun verfügbar ist und man fliegt — am einfachsten eine Klasse
+   `body.flying` setzen/entfernen in `selfUpdate()` bzw. beim Start/Ende des Fluges.
+3. Ring ergänzen, der Nutzer möchte **Kreis + Kreuz**:
+
+```css
+#crosshair { width: 34px; height: 34px; }
+#crosshair::before { left:50%; top:0;  width:2px; height:100%; transform:translateX(-50%); }
+#crosshair::after  { top:50%; left:0;  height:2px; width:100%;  transform:translateY(-50%); }
+/* neuer Ring: */
+#crosshair .ring { position:absolute; inset:5px; border:2px solid rgba(255,255,255,.75);
+                   border-radius:50%; box-shadow:0 0 3px rgba(0,0,0,.8); }
+```
+und im HTML `<div id="crosshair"><div class="ring"></div><div class="dot"></div></div>`.
+Beim Feuern (`fly.mgFire`) darf der Ring kurz aufgehen (z. B. `transform: scale(1.25)`), das gibt
+Rückmeldung.
+
+### 9.3 Arme und Hände in der Ich-Ansicht — zurückgestellt
+
+Gemessen im Modell, Haltung `Ride`, relativ zum Knoten `Kamera_FP`: die Hände liegen 70–84° unter
+der Blickachse, Ellbogen und Schultern sogar hinter der Kameraebene. Das Sichtfeld reicht nur
+±38°, also kann davon nichts im Bild sein — das liegt an der Sitzhaltung, nicht am Code.
+
+Ein Umbau der Haltung (flach liegend, Kamera über dem Helm) wurde gebaut und wieder verworfen,
+das Modell ist auf dem alten Stand. **Hier ist also nichts zu tun.** `camera.near` steht schon
+richtig auf 0,05.

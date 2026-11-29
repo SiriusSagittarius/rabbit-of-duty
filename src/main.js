@@ -28,9 +28,9 @@ import { createPresence } from './presence.js?v=1';
 
 // 3D-Shooter Soldaten-Template (GLTF-Modell mit Skelett & Animationen)
 let soldierTemplate = null;
-const flyerTemplates = {};            // Mitflieger je Figur: Soldat (SoldierBesen.glb) und Hexe (HexeBesen.glb), src/flyer.js
+const flyerTemplates = {};            // Mitflieger je Figur (zurzeit nur der Soldat, SoldierBesen.glb), src/flyer.js
 let selChar = charId(localStorage.getItem('rod.char'));   // eigene Figur (Standard Soldat)
-/** Template der Figur (Soldat als Ersatz, falls die Hexe nicht geladen werden konnte). */
+/** Template der Figur (Soldat als Ersatz, falls eine Figur nicht geladen werden konnte). */
 const tmplOf = (c) => flyerTemplates[c] || flyerTemplates.soldat || null;
 let zombieTemplate = null;     // echtes Zombie-Modell (verschlüsselt in assets/models/zombie/, siehe README) – fehlt es, gibt es Ersatz-Zombies
 
@@ -703,7 +703,7 @@ function flyKey(e){
 }
 // ---------- Eigene Figur in der Ich-Ansicht (BESEN-AUFGABEN.md 6 und 7) ----------
 // Statt eines Bildes sitzt man in der eigenen 3D-Figur: Die Kamera steht am Knoten Kamera_FP, der eigene Kopf ist
-// winzig skaliert (Hut und Haare der Hexe hängen am Kopf und verschwinden mit), der Schild bleibt aus. Bei Handstand,
+// winzig skaliert (was am Kopfknochen haengt, verschwindet mit), der Schild bleibt aus. Bei Handstand,
 // Hinlegen und Tanzen schwenkt die Kamera kurz nach hinten (me.tp 0 … 1), sonst hinge sie im Körper.
 const me = { f: null, char: '', head: null, cam: null, tp: 0, anim: '' };
 const _sv = new THREE.Vector3(), _sv2 = new THREE.Vector3(), _sq = new THREE.Quaternion(), _sm = new THREE.Matrix4();
@@ -725,6 +725,8 @@ function selfFlyer(){
 /** Ein Bild, nach Flug und Kollision: Figur animieren und so hinstellen, dass Kamera_FP auf der Kamera sitzt. */
 function selfUpdate(dt){
   const on = broom.active;
+  document.body.classList.toggle('fliegt', on && MINIGUN_AN);   // Fadenkreuz nur im Flug (index.html)
+  ui.crosshair.classList.toggle('feuer', on && fly.mgFire);     // Ring geht beim Feuern kurz auf
   const f = on ? selfFlyer() : me.f;
   if (!f) return;
   f.g.visible = on;
@@ -967,19 +969,24 @@ function onFlyFx(d){
 // Leuchtspur aus der Mündung zur Bildmitte). Treffer an Mitfliegern werden je Ziel gesammelt und alle MG_FLUSH s
 // gemeldet: ohne Schild bremst das kurz ab, mit Schild kostet jede Kugel etwas Schildenergie. Lebenspunkte gibt es nicht.
 const _md = new THREE.Vector3(), _mu = new THREE.Vector3(), _mo = new THREE.Vector3(), _me = new THREE.Vector3(), _mt = new THREE.Vector3();
+const _mdir = new THREE.Vector3();     // Blickrichtung der Kamera, getrennt von _md (Flugrichtung der Kugel)
 const mgFlash = createMuzzleFlash(); scene.add(mgFlash);
 /** Eigene Mündung: so weit vor und unter der Kamera wie beim Modell der gewählten Figur (flyer.js CHARACTERS.muzzle). */
 function localMuzzle(out){
+  camera.getWorldDirection(_mdir);                       // IMMER zuerst, auch wenn die Figur sichtbar ist
   if (selfShown()) return me.f.muzzlePos(out);           // eigene Figur sichtbar: Mündung aus dem Knoten
-  camera.getWorldDirection(_md);
   _mu.set(0, 1, 0).applyQuaternion(camera.quaternion);
   const m = CHARACTERS[selChar].muzzle;
-  return out.copy(camera.position).addScaledVector(_md, m.fwd).addScaledVector(_mu, -m.down);
+  return out.copy(camera.position).addScaledVector(_mdir, m.fwd).addScaledVector(_mu, -m.down);
 }
 function mgShot(){
   localMuzzle(_mo);
-  // Ziel: Bildmitte in 60 m (bzw. die Wand davor), leicht gestreut; die Kugel fliegt von der Mündung dorthin
-  _mt.copy(camera.position).addScaledVector(_md, 60);
+  // Ziel: der Punkt, auf den das Fadenkreuz wirklich zeigt (Wand davor, sonst 60 m). Die Kugel fliegt
+  // von der Mündung dorthin, dadurch schwenkt sie auf kurze Entfernung richtig ein.
+  ray.set(camera.position, _mdir); ray.far = MG_RANGE;
+  const aim = ray.intersectObjects(worldColliders, true)[0];
+  ray.far = Infinity;
+  _mt.copy(camera.position).addScaledVector(_mdir, aim ? aim.distance : 60);
   _md.subVectors(_mt, _mo).normalize();
   _md.x += (Math.random() - 0.5) * 2 * MG_SPREAD; _md.y += (Math.random() - 0.5) * 2 * MG_SPREAD; _md.z += (Math.random() - 0.5) * 2 * MG_SPREAD;
   _md.normalize();

@@ -117,7 +117,7 @@
 
     /* ---------- HUD ---------- */
     #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
-    #crosshair { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px;
+    #crosshair { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px;
       transform: translate(-50%,-50%); transition: opacity .12s; }
     #crosshair.ads { opacity: 0; }   /* beim Zielen übernimmt der Rotpunkt der Optik */
     #crosshair::before, #crosshair::after { content:""; position:absolute; background: rgba(255,255,255,.85);
@@ -126,6 +126,9 @@
     #crosshair::after  { top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
     #crosshair .dot { position:absolute; top:50%; left:50%; width:3px; height:3px; border-radius:50%;
       background:#fff; transform:translate(-50%,-50%); }
+    #crosshair .ring { position:absolute; inset:6px; border:2px solid rgba(255,255,255,.75); border-radius:50%;
+      box-shadow:0 0 4px rgba(0,0,0,.7); transition: transform .08s; }
+    #crosshair.feuer .ring { transform: scale(1.3); border-color: rgba(255,210,120,.95); }
     #hitmarker { position:absolute; top:50%; left:50%; width:26px; height:26px; transform:translate(-50%,-50%) rotate(45deg);
       opacity:0; }
     #hitmarker::before,#hitmarker::after{content:"";position:absolute;background:#fff;}
@@ -336,6 +339,8 @@
     @keyframes toastIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
     body.touch #botbar, body.touch #topleft, body.touch #crosshair, body.touch #modeHeader { display: none !important; }
     body.nokampf #botbar, body.nokampf #topleft, body.nokampf #crosshair, body.nokampf #reloadHint { display: none !important; }
+    /* Im Erkundungsflug mit Minigun das Fadenkreuz wieder zeigen (steht absichtlich nach den Ausblend-Regeln) */
+    body.fliegt #crosshair { display: block !important; }
     body.touch .overlay { overflow-y: auto; justify-content: safe center; padding: 10px 0; }
     body.touch #pauseArmoryBtn, body.touch #gameOverArmoryBtn { display: none !important; }
     @media (max-height: 520px) {
@@ -384,7 +389,7 @@
       </div>
     </div>
 
-    <div id="crosshair"><div class="dot"></div></div>
+    <div id="crosshair"><div class="ring"></div><div class="dot"></div></div>
     <div id="hitmarker"></div>
     <div id="topleft">
       <div id="score">0</div>
@@ -469,7 +474,6 @@
       <input id="exName" maxlength="16" placeholder="Dein Name" autocomplete="nickname" spellcheck="false">
       <div class="char-row" id="exChars">
         <button class="btn char-tile" data-char="soldat"><img src="ui/besen.webp" alt=""><span>Soldat</span></button>
-        <button class="btn char-tile" data-char="hexe"><img src="ui/armory/hexe.webp" alt=""><span>Hexe</span></button>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
         <button class="btn primary" id="exSoloBtn" style="min-width:200px">▶ Allein fliegen</button>
@@ -612,6 +616,6 @@
     }
   }
   </script>
-  <script type="module" src="./src/main.js?v=73"></script>
+  <script type="module" src="./src/main.js?v=74"></script>
 </body>
 </html>

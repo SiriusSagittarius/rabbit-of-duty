@@ -28,11 +28,6 @@ export const CHARACTERS = {
     head: 1.52, muzzle: { fwd: 1.386, down: 0.407 },
     bodyCenter: [0, 0, 0], bodyAxes: [0.72, 0.714, 1.534].map((v) => v * Math.sqrt(0.8)),
   },
-  hexe: {
-    name: 'Hexe', glb: 'assets/models/hexe/HexeBesen.glb', img: 'ui/armory/hexe.webp',
-    head: 1.655, muzzle: { fwd: 1.05, down: 0.728 },
-    bodyCenter: [-0.102, 0.148, 0.221], bodyAxes: [0.477, 0.912, 0.338],
-  },
 };
 export const CHAR_IDS = Object.keys(CHARACTERS);
 /** Unbekannte Kennung → Soldat. */
