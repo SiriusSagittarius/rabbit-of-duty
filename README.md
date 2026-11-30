@@ -31,7 +31,7 @@ Die früheren Kampfmodi (Zombies, Söldner, Deathmatch, Waffenkammer) stecken no
   - Rückstoßmuster, Nachladen mit Animation, Nahkampf.
 - **Bewegung:** sprinten, springen, ducken, hinlegen.
 - **Flugbesen:** Mit **B** rufst du im Einzelspiel den Besen und fliegst, wohin du schaust, auch über die Dächer
-  von Muchtown. Schub gibt die mittlere Maustaste oder W. Das Mausrad dreht eine Spirale nach vorne oder hinten,
+  von Muchtown. Schub gibt die rechte Maustaste oder W. Das Mausrad dreht eine Spirale nach vorne oder hinten,
   und mit Linksklick zauberst du. Gebäude halten dich auf, über den Dächern ist frei.
 - **Karte und Navi:** Ziel auf der Karte anklicken, dann der Leuchtlinie am Boden folgen. Die Route führt bevorzugt
   über Straßen und Wege, mit Abbiegehinweisen und auf Wunsch mit Sprachansage.
@@ -180,7 +180,7 @@ Auf dem Besen (dieselbe Übersicht steht im Spiel unter „📖 Anleitung“ im 
 | Taste | Aktion |
 |---|---|
 | Maus | lenken (man fliegt in Blickrichtung) |
-| mittlere Maustaste oder W | Schub |
+| rechte Maustaste oder W | Schub |
 | S | bremsen |
 | A / D | seitlich |
 | Leertaste / C oder Strg | steigen / sinken |
@@ -191,7 +191,7 @@ Auf dem Besen (dieselbe Übersicht steht im Spiel unter „📖 Anleitung“ im 
 | Z / U | Steilspirale links / rechts |
 | T | Trick |
 | Linksklick | zaubern (nicht im Erkundungsflug) |
-| V oder rechte Maustaste | Energieball spucken (Erkundungsflug) |
+| V oder Mausrad-Klick | Energieball spucken (Erkundungsflug) |
 | X | Schutzschild, 6 Sekunden, danach 8 Sekunden Pause (Erkundungsflug) |
 | linke Maustaste (halten) | Minigun: Läufe laufen an, dann Dauerfeuer (Erkundungsflug) |
 | N oder Tab | Karte mit Mitflieger-Liste: Weg zeigen (1–9) oder Autopilot (P) |

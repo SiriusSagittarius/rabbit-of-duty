@@ -1,7 +1,7 @@
 // Flugbesen
 //
 // B ruft den Besen oder steigt ab. Gelenkt wird mit der Maus: Man fliegt dorthin, wohin man schaut.
-//   Maus 3 (mittlere Taste) oder W  Schub          S          bremsen
+//   rechte Maustaste oder W       Schub          S          bremsen
 //   A / D                           seitlich       Leertaste  steigen    C oder Strg  sinken
 //   Mausrad hoch / runter           Spirale nach vorne / nach hinten (Rolle mit kurzem Satz)
 //   Maus 1                          Zauber (Treffer-Strahl wie bei den Waffen, siehe hitscanShot in main.js)

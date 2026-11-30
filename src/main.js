@@ -9,10 +9,10 @@ import { Music } from './music.js?v=3';
 import { Arsenal, buildGrenadeMesh } from './arsenal.js?v=7';
 import { createBroom, BROOM_SPEED, BROOM_BOOST } from './broom.js?v=6';
 import { createAutopilot } from './autopilot.js?v=1';
-import { createGuide } from './guide.js?v=4';
+import { createGuide } from './guide.js?v=5';
 import { createWishlist } from './wishlist.js?v=3';
 import { createEnergyBalls } from './energyball.js?v=1';
-import { loadFlyerTemplate, createFlyer, createMuzzleFlash, flickerFlash, CHARACTERS, CHAR_IDS, charId, FIDGETS, ONCE, SPIN_MAX, SPIN_UP, SPIN_DOWN } from './flyer.js?v=6';
+import { loadFlyerTemplate, createFlyer, createMuzzleFlash, flickerFlash, CHARACTERS, CHAR_IDS, charId, FIDGETS, ONCE, SPIN_MAX, SPIN_UP, SPIN_DOWN } from './flyer.js?v=9';
 import { MOVE_ANIM, MOVE_THIRD_PERSON } from './flight-moves.js?v=2';
 import { createExplore } from './explore.js?v=3';
 import { createTouch, isTouchDevice } from './touch.js?v=6';
@@ -641,8 +641,8 @@ const touch = createTouch({
 const explore = createExplore({ scene, groundAt, banner: showBanner, chime: () => audio.pickup?.() });
 let exploreTeam = false;                     // im Erkundungsraum des Servers (statt Deathmatch-Arena)
 const BROOM_HELP = $('broomHelp')?.textContent || '';
-const BROOM_HELP_EXPLORE = 'W oder Maus 3: Schub · Shift: Boost · Maus lenkt · S: bremsen · Leertaste/C: hoch/runter · Esc: Pause'
-  + ' — Q/E: Rolle · R/F: Looping · Z/U: Spirale · Mausrad: Korkenzieher · T: Trick · L: Winken · H: Handstand · J: Hinlegen · K: Tanzen · V/rechte Maustaste: Energieball · X: Schild'
+const BROOM_HELP_EXPLORE = 'W oder rechte Maustaste: Schub · Shift: Boost · Maus lenkt · S: bremsen · Leertaste/C: hoch/runter · Esc: Pause'
+  + ' — Q/E: Rolle · R/F: Looping · Z/U: Spirale · Mausrad: Korkenzieher · T: Trick · L: Winken · H: Handstand · J: Hinlegen · K: Tanzen · V/Mausrad-Klick: Energieball · X: Schild'
   + ' · linke Maustaste: Minigun · N: Karte & Navi · P: Autopilot';
 // Vor dem ersten loadMap() anlegen: loadMap, resetRun und gameOver räumen den Besen auf.
 // Flugbesen (Taste B, siehe broom.js). In der Ich-Ansicht sieht man die eigene 3D-Figur (selfUpdate).
@@ -836,7 +836,7 @@ function flyHud(){
   const bars = Math.round(fly.shE * 4);
   const sh = fly.shOn ? `🛡 Schild an · ${Math.ceil(fly.shT)} s · ${'▮'.repeat(bars)}${'▯'.repeat(4 - bars)}`
     : fly.shCd > 0 ? `🛡 Schild lädt · ${Math.ceil(fly.shCd)} s` : '🛡 X: Schild';
-  const txt = `${sh}<br>💥 V / rechte Maustaste: Energieball${MINIGUN_AN ? '<br>🔫 linke Maustaste: Minigun' : ''}`;
+  const txt = `${sh}<br>💥 V / Mausrad-Klick: Energieball${MINIGUN_AN ? '<br>🔫 linke Maustaste: Minigun' : ''}`;
   if (el.dataset.t !== txt) { el.innerHTML = txt; el.dataset.t = txt; }
   el.classList.toggle('on', fly.shOn);
 }
@@ -1814,11 +1814,11 @@ addEventListener('mousemove', e=>{
 });
 addEventListener('mousedown', e=>{
   if(document.pointerLockElement!==canvas) return;
-  if (broom.active) {                     // Besen: links = Zauber, Mitte (Maus 3) = Schub, rechts = Energieball
+  if (broom.active) {                     // Besen: links = Zauber, rechts = Schub, Mitte (Mausrad-Klick) = Energieball
     if (e.button === 0 && gameMode !== 'explore') broom.fire(true);   // Erkundungsflug: keine Zauber, dafür die Minigun
     if (e.button === 0 && gameMode === 'explore' && MINIGUN_AN) fly.mgFire = true;
-    if (e.button === 1) { e.preventDefault(); broom.setThrust(true); }
-    if (e.button === 2 && gameMode === 'explore') spit();
+    if (e.button === 2) broom.setThrust(true);
+    if (e.button === 1) { e.preventDefault(); if (gameMode === 'explore') spit(); }
     return;
   }
   if(e.button===0) {
@@ -1833,8 +1833,7 @@ addEventListener('mousedown', e=>{
 });
 addEventListener('mouseup', e=>{
   if(e.button===0) { firing=false; arsenal.setTrigger(false); broom.fire(false); fly.mgFire = false; }
-  if(e.button===1) broom.setThrust(false);
-  if(e.button===2) ads=false;
+  if(e.button===2) { ads=false; broom.setThrust(false); }
 });
 addEventListener('contextmenu', e=>e.preventDefault());
 

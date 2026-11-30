@@ -24,7 +24,7 @@ import { MOVE_ANIM, isMove, moveDur, moveQuat } from './flight-moves.js?v=2';
  */
 export const CHARACTERS = {
   soldat: {
-    name: 'Soldat', glb: 'assets/models/soldier/SoldierBesen.glb', img: 'ui/besen.webp',
+    name: 'Soldat', glb: 'assets/models/soldier/SoldierBesen.glb?v=4', img: 'ui/besen.webp',
     head: 1.52, muzzle: { fwd: 1.386, down: 0.407 },
     bodyCenter: [0, 0, 0], bodyAxes: [0.72, 0.714, 1.534].map((v) => v * Math.sqrt(0.8)),
   },

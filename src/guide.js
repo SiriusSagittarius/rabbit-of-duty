@@ -13,7 +13,7 @@ function pcHtml({ minigun, kampf }) {
   return [
     sec('Fliegen', [
       [k('Maus'), 'lenken: Du fliegst dorthin, wohin du schaust'],
-      [`${k('W')} oder ${k('Maus 3')}`, 'Schub (Maus 3 = mittlere Maustaste). Loslassen: Du gleitest aus und schwebst.'],
+      [`${k('W')} oder ${k('rechte Maustaste')}`, 'Schub. Loslassen: Du gleitest aus und schwebst.'],
       [k('S'), 'bremsen'],
       [`${k('A')} ${k('D')}`, 'seitlich nach links / rechts'],
       [k('Leertaste'), 'steigen'],
@@ -32,7 +32,7 @@ function pcHtml({ minigun, kampf }) {
       [k('K'), 'Tanzen'],
     ]),
     sec(minigun ? 'Energieball, Schild und Minigun' : 'Energieball und Schild', [
-      [`${k('V')} oder ${k('rechte Maustaste')}`, 'Energieball spucken'],
+      [`${k('V')} oder ${k('Mausrad-Klick')}`, 'Energieball spucken'],
       [k('X'), 'Schutzschild: 6 Sekunden an, danach 8 Sekunden laden'],
       ...(minigun ? [[`${k('linke Maustaste')} halten`, 'Minigun: Die Läufe laufen kurz an, dann kommt Dauerfeuer']] : []),
     ], 'Treffer machen nichts kaputt: Ohne Schild wirst du kurz ausgebremst, mit Schild kostet ein Treffer Schildenergie.'),
